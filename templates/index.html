@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCP Live Demo — MFCML 2026</title>
+    <style>
+      :root {
+        --navy: #002e6c;
+        --blue: #1a5cb0;
+        --sky: #4a90d9;
+        --light: #e8f0fb;
+        --white: #ffffff;
+        --grey: #f4f7fc;
+        --border: #c8d8f0;
+        --text: #1a2340;
+        --muted: #5a6a8a;
+        --green: #1a8c5b;
+        --amber: #c47d00;
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: var(--grey);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      header {
+        background: var(--navy);
+        color: var(--white);
+        padding: 18px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header .brand {
+        font-size: 13px;
+        opacity: 0.7;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      header h1 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .fau-badge {
+        background: var(--white);
+        color: var(--navy);
+        font-weight: 800;
+        font-size: 15px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        letter-spacing: 0.08em;
+      }
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 32px 24px;
+      }
+      .input-panel {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+        margin-bottom: 28px;
+      }
+      .input-panel h2 {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 16px;
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .preset-btn {
+        background: var(--light);
+        border: 1px solid var(--border);
+        color: var(--navy);
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .preset-btn:hover {
+        background: var(--blue);
+        color: var(--white);
+        border-color: var(--blue);
+      }
+      .input-row {
+        display: flex;
+        gap: 10px;
+      }
+      #question {
+        flex: 1;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 15px;
+        outline: none;
+      }
+      #question:focus {
+        border-color: var(--sky);
+      }
+      #run-btn {
+        background: var(--navy);
+        color: var(--white);
+        border: none;
+        border-radius: 8px;
+        padding: 12px 28px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #run-btn:hover {
+        background: var(--blue);
+      }
+      #run-btn:disabled {
+        background: var(--muted);
+        cursor: not-allowed;
+      }
+      .loop-diagram {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px 28px;
+        margin-bottom: 28px;
+      }
+      .loop-diagram h2 {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 20px;
+      }
+      .loop-nodes {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .loop-node {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        opacity: 0.35;
+        transition: opacity 0.3s;
+      }
+      .loop-node.active {
+        opacity: 1;
+      }
+      .loop-node .icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--light);
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        transition: border-color 0.3s;
+      }
+      .loop-node.active .icon {
+        border-color: var(--sky);
+        box-shadow: 0 0 0 4px rgba(74, 144, 217, 0.15);
+      }
+      .loop-node .label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        text-align: center;
+      }
+      .loop-node.active .label {
+        color: var(--navy);
+      }
+      .arrow {
+        color: var(--border);
+        font-size: 22px;
+        padding: 0 6px;
+        margin-bottom: 22px;
+        transition: color 0.3s;
+      }
+      .arrow.active {
+        color: var(--sky);
+      }
+      .steps-panel {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .steps-header {
+        background: var(--navy);
+        color: var(--white);
+        padding: 14px 24px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pulse {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #4ae89b;
+        display: none;
+        animation: pulse 1s infinite;
+      }
+      .pulse.show {
+        display: block;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .steps-body {
+        padding: 20px 24px;
+        min-height: 120px;
+      }
+      .step-card {
+        border-left: 3px solid var(--border);
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        border-radius: 0 8px 8px 0;
+        background: var(--grey);
+        animation: slideIn 0.25s ease;
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .step-card.status {
+        border-color: var(--sky);
+      }
+      .step-card.tools {
+        border-color: var(--blue);
+      }
+      .step-card.action {
+        border-color: var(--amber);
+      }
+      .step-card.obs {
+        border-color: var(--green);
+      }
+      .step-card.answer {
+        border-color: var(--green);
+        background: #eaf7f0;
+      }
+      .step-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .step-card.status .step-label {
+        color: var(--sky);
+      }
+      .step-card.tools .step-label {
+        color: var(--blue);
+      }
+      .step-card.action .step-label {
+        color: var(--amber);
+      }
+      .step-card.obs .step-label {
+        color: var(--green);
+      }
+      .step-card.answer .step-label {
+        color: var(--green);
+      }
+      .step-content {
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .tool-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--light);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 4px 12px;
+        margin: 3px 4px 3px 0;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--navy);
+      }
+      .tool-pill .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--sky);
+      }
+      code {
+        background: var(--light);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 2px 7px;
+        font-size: 13px;
+        font-family: "Consolas", monospace;
+        color: var(--navy);
+      }
+      .answer-text {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--green);
+        margin-top: 4px;
+      }
+      .empty-state {
+        text-align: center;
+        color: var(--muted);
+        padding: 40px 0;
+        font-size: 14px;
+      }
+      .empty-state .big {
+        font-size: 36px;
+        margin-bottom: 10px;
+      }
+      .theory-bar {
+        background: var(--navy);
+        color: rgba(255, 255, 255, 0.85);
+        border-radius: var(--radius);
+        padding: 14px 22px;
+        margin-top: 24px;
+        font-size: 13px;
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .theory-item strong {
+        color: var(--white);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="brand">MFCML — Final Presentation · June 22, 2026</div>
+        <h1>MCP Live Demo — Closed-Loop AI Agent</h1>
+      </div>
+      <div class="fau-badge">FAU</div>
+    </header>
+    <div class="container">
+      <div class="input-panel">
+        <h2>Ask the agent</h2>
+        <div class="presets">
+          {% for q in presets %}
+          <button class="preset-btn" onclick="setQuestion(this)">
+            {{ q }}
+          </button>
+          {% endfor %}
+        </div>
+        <div class="input-row">
+          <input
+            id="question"
+            type="text"
+            placeholder="Type your own question..."
+          />
+          <button id="run-btn" onclick="runAgent()">▶ Run</button>
+        </div>
+      </div>
+      <div class="loop-diagram">
+        <h2>Closed-Loop Control — Live State</h2>
+        <div class="loop-nodes">
+          <div class="loop-node" id="node-question">
+            <div class="icon">💬</div>
+            <div class="label">Question<br />(Goal r)</div>
+          </div>
+          <div class="arrow" id="arr1">→</div>
+          <div class="loop-node" id="node-llm">
+            <div class="icon">🤖</div>
+            <div class="label">Claude<br />(Controller)</div>
+          </div>
+          <div class="arrow" id="arr2">→</div>
+          <div class="loop-node" id="node-mcp">
+            <div class="icon">⚙️</div>
+            <div class="label">MCP Server<br />(Interface)</div>
+          </div>
+          <div class="arrow" id="arr3">→</div>
+          <div class="loop-node" id="node-tool">
+            <div class="icon">🔧</div>
+            <div class="label">Tool<br />(Action aₜ)</div>
+          </div>
+          <div class="arrow" id="arr4">→</div>
+          <div class="loop-node" id="node-result">
+            <div class="icon">📥</div>
+            <div class="label">Result<br />(Obs. oₜ)</div>
+          </div>
+          <div class="arrow" id="arr5">↩</div>
+          <div class="loop-node" id="node-answer">
+            <div class="icon">✅</div>
+            <div class="label">Answer<br />(Error→0)</div>
+          </div>
+        </div>
+      </div>
+      <div class="steps-panel">
+        <div class="steps-header">
+          <div class="pulse" id="pulse"></div>
+          Agent Loop — Step by Step
+        </div>
+        <div class="steps-body" id="steps-body">
+          <div class="empty-state">
+            <div class="big">🎓</div>
+            Pick a question above and press <strong>Run</strong> to see the MCP
+            loop live.
+          </div>
+        </div>
+      </div>
+      <div class="theory-bar">
+        <div class="theory-item">
+          <strong>Controller</strong> = Claude (LLM)
+        </div>
+        <div class="theory-item">
+          <strong>Action aₜ</strong> = MCP tool call
+        </div>
+        <div class="theory-item">
+          <strong>Observation oₜ</strong> = tool result
+        </div>
+        <div class="theory-item">
+          <strong>Error eₜ</strong> = question not yet answered
+        </div>
+        <div class="theory-item">
+          <strong>Goal reached</strong> = error → 0 → loop stops
+        </div>
+      </div>
+    </div>
+    <script>
+      function setQuestion(btn) {
+        document.getElementById("question").value = btn.textContent.trim();
+      }
+      function activate(nodeId) {
+        document
+          .querySelectorAll(".loop-node, .arrow")
+          .forEach((el) => el.classList.remove("active"));
+        if (nodeId) document.getElementById(nodeId)?.classList.add("active");
+      }
+      function activateAll() {
+        document
+          .querySelectorAll(".loop-node, .arrow")
+          .forEach((el) => el.classList.add("active"));
+      }
+      function addCard(type, labelText, contentHtml) {
+        const body = document.getElementById("steps-body");
+        const empty = body.querySelector(".empty-state");
+        if (empty) empty.remove();
+        const card = document.createElement("div");
+        card.className = `step-card ${type}`;
+        card.innerHTML = `<div class="step-label">${labelText}</div><div class="step-content">${contentHtml}</div>`;
+        body.appendChild(card);
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      function runAgent() {
+        const q = document.getElementById("question").value.trim();
+        if (!q) return;
+        document.getElementById("steps-body").innerHTML = "";
+        document.getElementById("pulse").classList.add("show");
+        document.getElementById("run-btn").disabled = true;
+        activate("node-question");
+        addCard("status", "📥 User Question", `<em>"${q}"</em>`);
+        const source = new EventSource(`/run?q=${encodeURIComponent(q)}`);
+        source.addEventListener("status", (e) => {
+          const d = JSON.parse(e.data);
+          addCard("status", "⏳ Status", d.msg);
+          activate("node-llm");
+        });
+        source.addEventListener("tools", (e) => {
+          const d = JSON.parse(e.data);
+          const pills = d.tools
+            .map(
+              (t) =>
+                `<span class="tool-pill"><span class="dot"></span>${t.name}</span>`,
+            )
+            .join("");
+          addCard("tools", "🔧 Tools Discovered via MCP", pills);
+          activate("node-mcp");
+        });
+        source.addEventListener("loop_step", (e) => {
+          const d = JSON.parse(e.data);
+          if (d.phase === "calling") {
+            activate("node-tool");
+            addCard(
+              "action",
+              `🔄 Loop Step ${d.step} — Action`,
+              `Claude calls tool <code>${d.action}</code> with input <code>${JSON.stringify(d.input)}</code>`,
+            );
+            ["arr1", "arr2", "arr3"].forEach((id) =>
+              document.getElementById(id)?.classList.add("active"),
+            );
+          } else {
+            activate("node-result");
+            addCard(
+              "obs",
+              `📥 Loop Step ${d.step} — Observation`,
+              `Tool returned: <code>${d.observation}</code><br/>
+           <span style="font-size:12px;color:var(--muted);margin-top:4px;display:block">
+             → Feeding result back to Claude (feedback signal oₜ)
+           </span>`,
+            );
+            ["arr4", "arr5"].forEach((id) =>
+              document.getElementById(id)?.classList.add("active"),
+            );
+          }
+        });
+        source.addEventListener("answer", (e) => {
+          const d = JSON.parse(e.data);
+          source.close();
+          setTimeout(() => {
+            activateAll();
+            setTimeout(() => {
+              activate("node-answer");
+              addCard(
+                "answer",
+                "✅ Final Answer — Error → 0",
+                `<div class="answer-text">${d.text}</div>`,
+              );
+              document.getElementById("pulse").classList.remove("show");
+              document.getElementById("run-btn").disabled = false;
+            }, 600);
+          }, 300);
+        });
+        source.onerror = () => {
+          document.getElementById("pulse").classList.remove("show");
+          document.getElementById("run-btn").disabled = false;
+          source.close();
+        };
+      }
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("question").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") runAgent();
+        });
+      });
+    </script>
+  </body>
+</html>
